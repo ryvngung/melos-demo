@@ -110,6 +110,9 @@ textarea{min-height:90px;resize:vertical}
 .pair .sol{color:var(--ink-2)}
 .pair .sol b{color:var(--ink)}
 
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;margin-top:22px}
+.people>div{border-top:2px solid var(--ink);padding-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.people p{color:var(--ink-2);max-width:40ch}
 .band{margin-top:56px;background:var(--sage-bg);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:40px 0}
 .band .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .band p{max-width:54ch;margin-top:8px;color:#2f4535}
@@ -336,6 +339,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div class="section"><div class="wrap">
       <div class="row between" style="flex-wrap:wrap;margin-bottom:18px"><h2>Available near you today</h2><a class="btn ghost sm" href="#browse">See all instruments</a></div>
       <div class="grid" id="home-grid"></div>
+    </div></div>
+
+    <div class="section"><div class="wrap">
+      <h2>Music is better with people.</h2>
+      <p class="sub">Melos is not only about gear. Every rental, lesson, and swap puts you in touch with someone nearby who plays.</p>
+      <div class="people">
+        <div><h3>Learn from a neighbor</h3><p>Book a lesson with a local teacher, from your first chords to a new instrument.</p><a class="btn ghost sm" href="#lessons">Find a teacher</a></div>
+        <div><h3>Play for a crowd</h3><p>Join a nearby gig or open mic, or host your own and invite others to play.</p><a class="btn ghost sm" href="#lessons">See gigs</a></div>
+        <div><h3>Swap with someone who gets it</h3><p>Trade gear in person, give it away, or pass it on to a player who needs it.</p><a class="btn ghost sm" href="#trade">Open Trade</a></div>
+      </div>
     </div></div>
 
     <div class="band"><div class="wrap">
