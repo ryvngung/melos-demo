@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melos | Make music without the barriers</title>
+<meta name="description" content="Melos helps you make music without the barriers: rent an instrument by the session, book a practice space, find a teacher, or trade gear with people nearby.">
+<meta name="theme-color" content="#F3EBDC">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Melos">
+<meta property="og:title" content="Melos | Make music without the barriers">
+<meta property="og:description" content="Rent an instrument by the session, book a practice space, find a teacher, or trade gear. A class prototype.">
+<meta property="og:url" content="https://ryvngung.github.io/melos-demo/">
+<meta property="og:image" content="https://ryvngung.github.io/melos-demo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ryvngung.github.io/melos-demo/og.png">
+
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -212,7 +225,7 @@ form.stack{display:grid;gap:14px}
 .member{text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:20px 10px}
 .member .ava{width:60px;height:60px;margin:0 auto 10px;font-size:1.4rem;font-family:var(--serif)}
 
-footer{border-top:2px solid var(--ink);background:var(--paper-2);padding:28px 0 100px;margin-top:0}
+footer{border-top:2px solid var(--ink);background:var(--paper-2);padding:28px 0;margin-top:0}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--ink-2);font-size:.9rem}
 
 
@@ -258,6 +271,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   .tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .tabbar a[aria-current=page]{color:var(--ink);background:var(--amber-bg)}
   .loc span{display:none}
+  .loc{min-width:44px;min-height:44px;justify-content:center}
+  .heart{width:44px;height:44px}
+  .linkbtn{padding:12px 0;display:inline-block}
+  .checkrow{min-height:44px}
+  .checkrow input{width:22px;height:22px}
+  footer{padding-bottom:100px}
   .sheet{box-shadow:5px 5px 0 var(--ink);padding:20px 18px 20px 40px}
   .scrim{align-items:end;padding:0}
   .sheet-m{border-radius:20px 20px 0 0;max-height:92vh;width:100%;padding:22px 18px}
@@ -485,7 +504,7 @@ function art(t,c){
   const floor=`<ellipse cx="60" cy="113" rx="36" ry="4" fill="${INK}" opacity=".14"/>`;
   const strs=(xs,y0,y1)=>xs.map(x=>`<path d="M${x} ${y0}V${y1}" stroke="${PAPER}" stroke-width=".9" fill="none"/>`).join('');
   const frets=(ys)=>ys.map(y=>`<path d="M57 ${y}H63" stroke="${PAPER}" stroke-width="1.1" fill="none"/>`).join('');
-  const guitar=(sc,n)=>`<g transform="rotate(35 60 60) translate(60 60) scale(${sc}) translate(-60 -60)" ${S}>
+  const guitar=(sc,n,extra='')=>`<g transform="rotate(35 60 60) translate(60 60) scale(${sc}) translate(-60 -60)" ${S}>
     <path d="M54 2H66L65 16H55Z" fill="${INK}"/>
     ${[[51,5],[51,10],[69,5],[69,10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${PAPER}" stroke-width="1.6"/>`).join('')}
     <rect x="57" y="14" width="6" height="48" fill="${WOOD}"/>${frets([22,30,38,46,54])}
@@ -493,7 +512,7 @@ function art(t,c){
     ${sh('M60 52C75 52 79 62 73 69C84 77 82 100 60 106Z')}${hl('M52 58C47 62 47 66 50 70C44 78 42 86 44 92C42 84 44 76 49 71C44 66 47 60 52 58Z')}
     <circle cx="60" cy="82" r="8" fill="${INK}"/><circle cx="60" cy="82" r="11" fill="none" stroke-width="1.6"/>
     <rect x="51" y="93" width="18" height="4" rx="2" fill="${WOOD}" stroke-width="2"/>
-    ${strs(n===4?[58,59.3,60.7,62]:[58.2,60,61.8],16,95)}</g>`;
+    ${strs(n===4?[58,59.3,60.7,62]:[58.2,60,61.8],16,95)}${extra}</g>`;
   const violin=`<g transform="rotate(35 60 60) translate(60 60) scale(.84) translate(-60 -60)" ${S}>
     <circle cx="60" cy="8" r="6.5" fill="${c}"/><rect x="57" y="12" width="6" height="46" fill="${WOOD}"/>
     <path d="M60 52C47 52 44 62 50 69C42 74 40 84 46 90C40 98 46 108 60 108C74 108 80 98 74 90C80 84 78 74 70 69C76 62 73 52 60 52Z" fill="${c}"/>
@@ -537,7 +556,37 @@ function art(t,c){
     ${[28,42,56,70,84].map(x=>`<circle cx="${x}" cy="39.5" r="3.3" fill="${PAPER}" stroke-width="1.6"/>`).join('')}
     <rect x="18" y="50" width="84" height="42" rx="4" fill="${c}" stroke-width="2"/>${hatch}
     <rect x="50" y="84" width="20" height="5" rx="2" fill="${PAPER}" stroke-width="1.6"/></g>`;
-  const m={guitar:guitar(.9,6),ukulele:guitar(.72,4),violin,keys,drums,trumpet,cajon,amp};
+
+  const electric=(sc,n)=>`<g transform="rotate(35 60 60) translate(60 60) scale(${sc}) translate(-60 -60)" ${S}>
+    <path d="M54 2H66L65 16H55Z" fill="${INK}"/>
+    ${[[51,5],[51,10],[69,5],[69,10]].slice(0,n===4?2:4).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${PAPER}" stroke-width="1.6"/>`).join('')}
+    <rect x="57" y="14" width="6" height="${n===4?54:50}" fill="${WOOD}"/>${frets([22,30,38,46,54])}
+    <path d="M60 54C52 45 43 51 45 60C46 65 50 66 50 71C40 76 40 96 48 104C54 110 66 110 72 104C80 96 80 76 70 71C70 66 74 65 75 60C77 51 68 45 60 54Z" fill="${c}"/>
+    ${sh('M60 55C68 46 77 51 75 60C74 65 70 66 70 71C80 76 80 96 72 104C66 110 60 110 60 110Z')}${hl('M50 58C47 62 49 65 52 67C46 74 44 84 46 92C44 84 46 74 52 70C49 66 49 60 50 58Z')}
+    <rect x="52" y="76" width="16" height="4.5" rx="1.8" fill="${INK}" stroke-width="2"/>
+    ${n===4?'':`<rect x="52" y="85" width="16" height="4.5" rx="1.8" fill="${INK}" stroke-width="2"/>`}
+    <rect x="51" y="96" width="18" height="3.5" rx="1.5" fill="${PAPER}" stroke-width="1.8"/>
+    <circle cx="72" cy="90" r="2.4" fill="${PAPER}" stroke-width="1.6"/><circle cx="72" cy="98" r="2.4" fill="${PAPER}" stroke-width="1.6"/>
+    ${strs(n===4?[58,59.3,60.7,62]:[58.2,60,61.8],16,97)}</g>`;
+  const uke=`<g transform="rotate(35 60 60) translate(60 60) scale(.8) translate(-60 -60)" ${S}>
+    <path d="M55 8H65L64 20H56Z" fill="${INK}"/>
+    ${[[52,11],[68,11]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.4" fill="${PAPER}" stroke-width="1.6"/>`).join('')}
+    <rect x="57" y="18" width="6" height="40" fill="${WOOD}"/>${frets([26,34,42,50])}
+    <path d="M60 54C41 54 37 72 43 86C47 99 73 99 77 86C83 72 79 54 60 54Z" fill="${c}"/>
+    ${sh('M60 56C78 56 82 72 76 86C72 98 60 99 60 99Z')}${hl('M50 60C43 66 42 76 45 84C41 76 42 66 48 61Z')}
+    <circle cx="60" cy="76" r="7" fill="${INK}"/><circle cx="60" cy="76" r="9.5" fill="none" stroke-width="1.6"/>
+    <rect x="52" y="88" width="16" height="3.5" rx="1.5" fill="${WOOD}" stroke-width="1.8"/>
+    ${strs([58,59.3,60.7,62],20,89)}</g>`;
+  const chordBtns=`${[[48,72],[48,80],[48,88],[72,72],[72,80],[72,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${PAPER}" stroke-width="1.8"/>`).join('')}`;
+  const minikeys=`<g ${S}>
+    <rect x="20" y="30" width="80" height="20" rx="5" fill="${c}"/>
+    <rect x="26" y="35" width="18" height="8" rx="2" fill="${INK}"/>
+    ${[62,76,90].map(x=>`<circle cx="${x}" cy="39" r="3.2" fill="${PAPER}" stroke-width="2"/>`).join('')}
+    <rect x="20" y="50" width="80" height="40" rx="4" fill="${PAPER}"/>
+    ${[36,52,68,84].map(x=>`<path d="M${x} 50V90" stroke-width="2"/>`).join('')}
+    <rect x="21.5" y="51.5" width="77" height="4" fill="${INK}" opacity=".16" stroke="none"/>
+    <rect x="12" y="94" width="96" height="7" rx="3.5" fill="${WOOD}"/></g>`;
+  const m={guitar:guitar(.9,6),chord:guitar(.9,6,chordBtns),electric:electric(.9,6),bass:electric(.95,4),ukulele:uke,minikeys,violin,keys,drums,trumpet,cajon,amp};
   return `<svg viewBox="0 0 120 120" aria-hidden="true">${floor}${m[t]||m.guitar}</svg>`;
 }
 const TINTS=[['#F2D9B8','#D4802A'],['#D8E4D4','#5C8062'],['#EFD1BF','#C46A45'],['#E9DEC4','#B58B3C']];
@@ -548,16 +597,16 @@ const TYPES={all:'All',guitar:'Guitar & bass',keys:'Keys',drums:'Drums & percuss
 const RETAIL={i1:229,i2:649,i3:399,i4:109,i5:260,i6:85,i7:450,i8:650,i9:699,i10:349,i11:199,i12:199};
 const INST=[
  {id:'i1',name:'Yamaha FG800 acoustic guitar',type:'guitar',icon:'guitar',owner:'Marcus T.',hood:'Fishtown',dist:0.8,rating:4.9,reviews:31,cond:'Good',price:8,buy:210,tags:[],checked:1,desc:'A warm, forgiving guitar that suits first-time players. Comes with a gig bag, a strap, and a tuner.',specs:['Steel strings, full size','Gig bag, strap, tuner included','Fresh strings in October']},
- {id:'i2',name:'Fender Stratocaster and practice amp',type:'guitar',icon:'guitar',owner:'Dani R.',hood:'University City',dist:1.4,rating:4.8,reviews:22,cond:'Good',price:12,buy:380,tags:[],checked:1,desc:'Electric setup for the player who wants to try loud. The amp has a headphone jack for quiet practice.',specs:['Electric guitar with 10 W amp','Cable and picks included','Headphone jack on the amp']},
+ {id:'i2',name:'Fender Stratocaster and practice amp',type:'guitar',icon:'electric',owner:'Dani R.',hood:'University City',dist:1.4,rating:4.8,reviews:22,cond:'Good',price:12,buy:380,tags:[],checked:1,desc:'Electric setup for the player who wants to try loud. The amp has a headphone jack for quiet practice.',specs:['Electric guitar with 10 W amp','Cable and picks included','Headphone jack on the amp']},
  {id:'i3',name:'Roland 61-key keyboard with stand',type:'keys',icon:'keys',owner:'Hannah L.',hood:'Center City',dist:2.1,rating:4.7,reviews:18,cond:'Like new',price:10,buy:240,tags:['seated','quiet'],checked:1,desc:'Touch-sensitive keys, a sustain pedal, and a sturdy stand. Works with headphones for quiet sessions.',specs:['61 keys, touch sensitive','Stand and sustain pedal included','Headphone output']},
  {id:'i4',name:'Cajón box drum',type:'drums',icon:'cajon',owner:'Teo B.',hood:'South Philly',dist:0.5,rating:5.0,reviews:9,cond:'Good',price:5,buy:null,tags:['seated'],checked:1,desc:'Sit on it and play. A great first percussion instrument and easy to carry.',specs:['Birch wood, adjustable snares','Easy to carry','Played sitting down']},
  {id:'i5',name:'Student violin, 4/4 with bow',type:'strings',icon:'violin',owner:'Mei C.',hood:'Old City',dist:3.2,rating:4.6,reviews:14,cond:'Well loved',price:9,buy:150,tags:[],checked:1,desc:'A solid student violin with rosin and a hard case. Good for a first month of lessons.',specs:['Full size 4/4','Bow, rosin, and hard case','Shoulder rest included']},
  {id:'i6',name:'Soprano ukulele',type:'guitar',icon:'ukulele',owner:'Jordan P.',hood:'Northern Liberties',dist:1.1,rating:4.9,reviews:40,cond:'Like new',price:4,buy:60,tags:[],checked:1,desc:'The easiest way to learn your first four chords. Light enough to play on the couch.',specs:['Soprano size','Nylon strings','Tuner and songbook included']},
- {id:'i7',name:'Chord-assist guitar with easy-press buttons',type:'guitar',icon:'guitar',owner:'Ana R.',hood:'Germantown',dist:2.6,rating:4.9,reviews:12,cond:'Like new',price:10,buy:null,tags:['adaptive','seated'],checked:1,desc:'Press a button to sound a full chord. Built for players with arthritis or limited hand strength, and fun for everyone else too.',specs:['One-press chord buttons','Lightweight body, works seated','Owner can show you the basics']},
+ {id:'i7',name:'Chord-assist guitar with easy-press buttons',type:'guitar',icon:'chord',owner:'Ana R.',hood:'Germantown',dist:2.6,rating:4.9,reviews:12,cond:'Like new',price:10,buy:null,tags:['adaptive','seated'],checked:1,desc:'Press a button to sound a full chord. Built for players with arthritis or limited hand strength, and fun for everyone else too.',specs:['One-press chord buttons','Lightweight body, works seated','Owner can show you the basics']},
  {id:'i8',name:'Bach student trumpet',type:'brass',icon:'trumpet',owner:'Sam W.',hood:'Manayunk',dist:5.2,rating:4.5,reviews:7,cond:'Well loved',price:11,buy:290,tags:[],checked:0,desc:'Reliable student trumpet with two mouthpieces and valve oil.',specs:['Bb trumpet','Case and 2 mouthpieces','Valve oil included']},
  {id:'i9',name:'Electronic drum kit with headphones',type:'drums',icon:'drums',owner:'Leo M.',hood:'Fishtown',dist:1.0,rating:4.8,reviews:16,cond:'Good',price:15,buy:420,tags:['quiet'],checked:1,desc:'Mesh pads and a headphone output so you can practice at any hour without bothering anyone.',specs:['5-piece electronic kit','Headphones and sticks included','Silent practice']},
- {id:'i10',name:'Squier P-Bass',type:'guitar',icon:'guitar',owner:'Kira N.',hood:'South Philly',dist:1.9,rating:4.7,reviews:11,cond:'Good',price:10,buy:230,tags:[],checked:1,desc:'Punchy and easy to play. Good for learning grooves.',specs:['4-string electric bass','Cable and strap included','Pairs with the Katana amp listing']},
- {id:'i11',name:'Mini 32-key keyboard, lightweight',type:'keys',icon:'keys',owner:'Hannah L.',hood:'Center City',dist:2.2,rating:4.8,reviews:8,cond:'Like new',price:6,buy:null,tags:['adaptive','seated','quiet'],checked:1,desc:'Small, light, and easy to set up on a lap tray or bed table. Large keys and headphone output.',specs:['32 keys','Weighs under 2 lb','Headphone output']},
+ {id:'i10',name:'Squier P-Bass',type:'guitar',icon:'bass',owner:'Kira N.',hood:'South Philly',dist:1.9,rating:4.7,reviews:11,cond:'Good',price:10,buy:230,tags:[],checked:1,desc:'Punchy and easy to play. Good for learning grooves.',specs:['4-string electric bass','Cable and strap included','Pairs with the Katana amp listing']},
+ {id:'i11',name:'Mini 32-key keyboard, lightweight',type:'keys',icon:'minikeys',owner:'Hannah L.',hood:'Center City',dist:2.2,rating:4.8,reviews:8,cond:'Like new',price:6,buy:null,tags:['adaptive','seated','quiet'],checked:1,desc:'Small, light, and easy to set up on a lap tray or bed table. Large keys and headphone output.',specs:['32 keys','Weighs under 2 lb','Headphone output']},
  {id:'i12',name:'Boss Katana practice amp',type:'gear',icon:'amp',owner:'Dani R.',hood:'University City',dist:1.4,rating:4.9,reviews:25,cond:'Good',price:6,buy:null,tags:['quiet'],checked:1,desc:'A small amp with built-in effects and a headphone jack. Rent it with any guitar or bass.',specs:['50 W, built-in effects','Headphone jack','Power cable included']}
 ].map((x,n)=>({...x,n,retail:RETAIL[x.id]}));
 
@@ -565,9 +614,9 @@ const TRADE=[
  {id:'t1',kind:'free',name:'Casio keyboard, works fine',icon:'keys',type:'keys',owner:'Rob K.',hood:'Fishtown',dist:1.2,price:0,tags:['seated'],desc:'Cleaning out the apartment. Free to a good home. Pickup only.'},
  {id:'t2',kind:'free',name:'Guitar strap and pick bundle',icon:'guitar',type:'guitar',owner:'Dani R.',hood:'University City',dist:1.4,price:0,tags:[],desc:'Three straps and about 40 picks. Pick them up from my porch.'},
  {id:'t3',kind:'free',name:'Beginner trumpet with case',icon:'trumpet',type:'brass',owner:'Priya S.',hood:'Center City',dist:2.0,price:0,tags:[],desc:'My daughter moved on to saxophone. Needs a cleaning but plays well.'},
- {id:'t4',kind:'pay',name:'Epiphone Les Paul, sunburst',icon:'guitar',type:'guitar',owner:'Marcus T.',hood:'Fishtown',dist:0.8,price:240,tags:[],desc:'Great shape, small scratch on the back. Includes a hard case.'},
+ {id:'t4',kind:'pay',name:'Epiphone Les Paul, sunburst',icon:'electric',type:'guitar',owner:'Marcus T.',hood:'Fishtown',dist:0.8,price:240,tags:[],desc:'Great shape, small scratch on the back. Includes a hard case.'},
  {id:'t5',kind:'pay',name:'Zildjian cymbal set',icon:'drums',type:'drums',owner:'Leo M.',hood:'Fishtown',dist:1.0,price:85,tags:[],desc:'Hi-hats, crash, and ride. Lightly used.'},
- {id:'t6',kind:'pay',name:'Ibanez bass, 4-string',icon:'guitar',type:'guitar',owner:'Kira N.',hood:'South Philly',dist:1.9,price:180,tags:[],desc:'Plays and sounds great. Selling to fund a new setup.'},
+ {id:'t6',kind:'pay',name:'Ibanez bass, 4-string',icon:'bass',type:'guitar',owner:'Kira N.',hood:'South Philly',dist:1.9,price:180,tags:[],desc:'Plays and sounds great. Selling to fund a new setup.'},
  {id:'t7',kind:'swap',name:'Cajón for a ukulele',icon:'cajon',type:'drums',owner:'Teo B.',hood:'South Philly',dist:0.5,price:0,wants:'A soprano or concert ukulele',tags:['seated'],desc:'I want to try something with strings. My cajón is in great shape.'},
  {id:'t8',kind:'swap',name:'Yamaha keyboard for a drum pad',icon:'keys',type:'keys',owner:'Hannah L.',hood:'Center City',dist:2.1,price:0,wants:'A practice drum pad',tags:['seated','quiet'],desc:'Looking to learn rhythm. Happy to meet halfway.'},
  {id:'t9',kind:'swap',name:'Student violin for a viola',icon:'violin',type:'strings',owner:'Mei C.',hood:'Old City',dist:3.2,price:0,wants:'A student viola, any size',tags:[],desc:'Curious about the lower register. Violin comes with a bow and case.'}
