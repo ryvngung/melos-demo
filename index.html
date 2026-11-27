@@ -266,16 +266,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 .proof li{font-size:.9rem;color:var(--ink-2);padding-right:14px;margin-right:14px;border-right:1px solid var(--line);line-height:1.2}
 .proof li:last-child{border:0;margin:0;padding:0}
 .proof b{color:var(--ink);font-family:var(--serif);font-size:1.05rem}
-.stage{position:relative;height:270px;margin-top:34px;max-width:520px}
-.print{position:absolute;width:42%;aspect-ratio:1/1.1;border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);display:grid;place-items:center;padding:8px;animation:land .6s cubic-bezier(.2,.8,.2,1) backwards}
-.print svg{width:86%;height:auto}
-.print.p1{left:0;top:34px;transform:rotate(-6deg);animation-delay:.05s}
-.print.p2{left:29%;top:0;transform:rotate(2.5deg);z-index:2;animation-delay:.15s}
-.print.p3{right:0;top:44px;transform:rotate(-2.5deg);animation-delay:.25s}
-.print .tape{position:absolute;top:-10px;left:50%;width:56px;height:18px;margin-left:-28px;background:rgba(204,116,32,.38);transform:rotate(-4deg)}
-.print .ptag{position:absolute;right:-8px;bottom:-12px;background:var(--amber);color:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 9px;font-family:var(--serif);font-size:1.05rem;transform:rotate(4deg);line-height:1.25}
-.print .ptag small{font-family:var(--sans);font-size:.62rem;font-weight:700;margin-left:3px}
-@keyframes land{from{opacity:0;translate:0 26px}}
+.ticket{display:grid;grid-template-columns:88px 1fr auto;align-items:stretch;width:100%;max-width:520px;margin-top:30px;padding:0;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);overflow:hidden;cursor:pointer;transition:transform .14s,box-shadow .14s;animation:land .6s cubic-bezier(.2,.8,.2,1) backwards}
+.ticket:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 var(--ink)}
+.ticket:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.tk-art{display:grid;place-items:center;padding:8px;border-right:2px solid var(--ink)}
+.tk-art svg{width:100%;height:auto}
+.tk-main{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px 14px;min-width:0}
+.tk-main b{font-family:var(--serif);font-size:1.08rem;line-height:1.2}
+.tk-main span{font-size:.85rem;color:var(--ink-2)}
+.tk-main .tk-ok{color:var(--sage);font-weight:700}
+.tk-price{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;border-left:2px dashed var(--ink);background:var(--amber-bg)}
+.tk-price b{font-family:var(--serif);font-size:1.7rem;line-height:1}
+.tk-price small{font-size:.7rem;font-weight:700;margin-top:3px}
+@keyframes land{from{opacity:0;translate:0 22px}}
 .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:12px 8px 10px;cursor:pointer;font:inherit;color:var(--ink);box-shadow:3px 3px 0 var(--ink);transition:transform .14s,box-shadow .14s}
 .tile:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
@@ -299,7 +302,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   .hero h1{font-size:clamp(2.7rem,13vw,3.5rem)}
   .hero p.lead{font-size:1.1rem}
   .hero .cta .btn{flex:1 1 auto;justify-content:center}
-  .stage{height:min(62vw,250px);margin:34px auto 0}
   .proof{margin-top:22px}
   .proof li{font-size:.82rem;padding-right:10px;margin-right:10px}
   .tiles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:4px 20px 12px;scrollbar-width:none}
@@ -374,8 +376,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
           <a class="btn amber" href="#browse">Browse instruments</a>
           <a class="btn ghost" href="#about">About Melos</a>
         </div>
-        <div class="stage" id="stage" aria-hidden="true"></div>
-        <ul class="proof" id="proof"></ul>
+        <div id="ticket"></div>
       </div>
       <form class="sheet" id="needform" aria-labelledby="need-h">
         <h2 id="need-h">What do you need?</h2>
@@ -816,9 +817,7 @@ function buildStatic(){
   $('#types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" class="chip" data-type="${k}" aria-pressed="false">${v}</button>`).join('');
   const min=Math.min(...INST.map(i=>i.price));
 
-  const stg=[['i4',1],['i1',0],['i9',2]];
-  $('#stage').innerHTML=stg.map(([id,k],j)=>{const i=INST.find(x=>x.id===id);return `<div class="print p${j+1}" style="background:${TINTS[k][0]}"><span class="tape"></span>${art(i.icon,TINTS[k][1])}${j===1?`<b class="ptag">$${i.price}<small>/ session</small></b>`:''}</div>`}).join('');
-  $('#proof').innerHTML=`<li><b>$${min}+</b> per session</li><li><b>Condition</b> checked</li><li><b>Pickup</b> nearby</li>`;
+  {const i=INST.find(x=>x.id==='i1');$('#ticket').innerHTML=`<button type="button" class="ticket" data-open="inst:${i.id}" aria-label="Open ${i.name}"><span class="tk-art" style="background:${TINTS[0][0]}">${art(i.icon,TINTS[0][1])}</span><span class="tk-main"><b>${i.name}</b><span>${i.hood} · ${i.dist} mi away</span><span class="tk-ok">Condition checked · Try, then buy</span></span><span class="tk-price"><b>$${i.price}</b><small>per session</small></span></button>`}
   const tl=[['guitar','guitar',1],['keys','keys',2],['drums','drums',0],['strings','violin',3],['brass','trumpet',3],['gear','amp',1]];
   $('#tiles').innerHTML=tl.map(([t,ic,k])=>`<button type="button" class="tile" data-tile="${t}" style="--bg:${TINTS[k][0]}">${art(ic,TINTS[k][1])}<b>${TYPES[t]}</b></button>`).join('');
   $('#nearcount').textContent=`${INST.length} instruments, ${SPACES.length} practice spaces, ${TEACHERS.length} teachers, and ${GIGS.length} gigs around Philadelphia.`;
