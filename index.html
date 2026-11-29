@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Melos | Make music without the barriers</title>
-<meta name="description" content="Melos helps you make music without the barriers: rent an instrument by the session, book a practice space, find a teacher, or trade gear with people nearby.">
+<meta name="description" content="Melos helps you make music without the barriers: rent an instrument by the hour or session, book a practice space, find a teacher, or trade gear with people nearby.">
 <meta name="theme-color" content="#F3EBDC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Melos">
 <meta property="og:title" content="Melos | Make music without the barriers">
-<meta property="og:description" content="Rent an instrument by the session, book a practice space, find a teacher, or trade gear. A class prototype.">
+<meta property="og:description" content="Rent an instrument by the hour or session, book a practice space, find a teacher, or trade gear. A class prototype.">
 <meta property="og:url" content="https://ryvngung.github.io/melos-demo/">
 <meta property="og:image" content="https://ryvngung.github.io/melos-demo/og.png">
 <meta property="og:image:width" content="1200">
@@ -386,7 +386,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div class="hero"><div class="wrap hero-grid">
       <div>
         <h1>Make music without the barriers.</h1>
-        <p class="lead">Rent an instrument by the session, book a place to practice, find a teacher, or trade gear with people nearby.</p>
+        <p class="lead">Rent an instrument by the hour or session, book a place to practice, find a teacher, or trade gear with people nearby.</p>
         <div class="cta">
           <a class="btn amber" href="#browse">Browse instruments</a>
           <a class="btn ghost" href="#about">About Melos</a>
@@ -412,7 +412,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <h2>How Melos works</h2>
       <ol class="hsteps">
         <li><span class="n">1</span><h3>Find a match</h3><p>Say what you need and how far you will go. Filter by price, condition, and accessibility.</p></li>
-        <li><span class="n">2</span><h3>Try it by the session</h3><p>Rent for a session, pick it up from a neighbor, and bring it back when you are done.</p></li>
+        <li><span class="n">2</span><h3>Try it by the hour</h3><p>Rent for an hour or a session, pick it up from a neighbor, and bring it back when you are done.</p></li>
         <li><span class="n">3</span><h3>Keep playing, or buy it</h3><p>Love it? Buy it from the owner and your rental fee counts toward the price.</p></li>
       </ol>
     </div></div>
@@ -444,7 +444,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     </div></div>
 
     <div class="band amber" style="margin-top:0;border-top:0"><div class="wrap">
-      <div><h2>Got gear sitting in a closet?</h2><p>Rent it out by the session, give it away, sell it, or swap it for something you want to try.</p></div>
+      <div><h2>Got gear sitting in a closet?</h2><p>Rent it out by the hour or session, give it away, sell it, or swap it for something you want to try.</p></div>
       <button class="btn amber" data-offer>List your gear</button>
     </div></div>
   </section>
@@ -452,7 +452,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <!-- BROWSE -->
   <section class="page" id="page-browse" hidden>
     <div class="wrap">
-      <div class="phead"><h1>Browse instruments</h1><p>Rent by the session. Try it, then decide if it is worth buying.</p></div>
+      <div class="phead"><h1>Browse instruments</h1><p>Rent by the hour or session. Try it, then decide if it is worth buying.</p></div>
       <div class="layout">
         <details class="filters" id="bfilters" open>
           <summary>Filters</summary>
@@ -830,14 +830,14 @@ function buildStatic(){
   $('#needs').innerHTML=NEEDS.map(([k,v])=>`<button type="button" class="chip" data-need="${k}" aria-pressed="false">${v}</button>`).join('');
   $$('[data-accbar]').forEach(e=>e.innerHTML=Object.entries(ACC).map(([k,v])=>`<button type="button" class="chip sage" data-acc="${k}" aria-pressed="false">${v}</button>`).join(''));
   $('#types').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button type="button" class="chip" data-type="${k}" aria-pressed="false">${v}</button>`).join('');
-  const min=Math.min(...INST.map(i=>i.price));
+  const min=Math.min(...INST.map(i=>Math.ceil(i.price*.6)));
 
   {const i=INST.find(x=>x.id==='i1');$('#ticket').innerHTML=`<button type="button" class="ticket" data-open="inst:${i.id}" aria-label="Open ${i.name}"><span class="tk-art" style="background:${TINTS[0][0]}">${art(i.icon,TINTS[0][1])}</span><span class="tk-main"><b>${i.name}</b><span>${i.hood} · ${i.dist} mi away</span><span class="tk-ok">Condition checked · Try, then buy</span></span><span class="tk-price"><b>$${i.price}</b><small>per session</small></span></button>`}
   const tl=[['guitar','guitar',1],['keys','keys',2],['drums','drums',0],['strings','violin',3],['brass','trumpet',3],['gear','amp',1]];
   $('#tiles').innerHTML=tl.map(([t,ic,k])=>`<button type="button" class="tile" data-tile="${t}" style="--bg:${TINTS[k][0]}">${art(ic,TINTS[k][1])}<b>${TYPES[t]}</b></button>`).join('');
   $('#nearcount').textContent=`${INST.length} instruments, ${SPACES.length} practice spaces, ${TEACHERS.length} teachers, and ${GIGS.length} gigs around Philadelphia.`;
   $('#pairs').innerHTML=[
-    ['Instruments are too expensive to start with.',`Rent by the session, from <b>$${min}</b>. Nothing to commit to.`],
+    ['Instruments are too expensive to start with.',`Rent by the hour or the session, from <b>$${min}</b>. Nothing to commit to.`],
     ['Supporting gear adds hidden costs.','Amps, stands, cables, and cases are listed with the instrument, so you see the full setup up front.'],
     ['You cannot try an instrument before you buy it.','Rent first. If you love it, buy it from the owner and your rental fee counts toward the price.'],
     ['There is nowhere good to practice.','Book a nearby home studio, rehearsal room, or community hall by the hour.']
@@ -852,8 +852,9 @@ const DAYS=['Fri, Nov 27','Sat, Nov 28','Sun, Nov 29'];
 function openInst(id){const i=INST.find(x=>x.id===id);const [bg,ac]=TINTS[i.n%4];
   openModal(`<div class="dgrid"><div class="dart" style="background:${bg}">${art(i.icon,ac)}</div><div class="dinfo"><h2>${i.name}</h2>${meta(i.hood,i.dist)}${ownerRow(i.owner,i.rating,i.reviews,i.checked,'inst:'+i.id)}<p>${i.desc}</p><ul class="specs">${i.specs.map(s=>`<li>${s}</li>`).join('')}</ul><div class="compare"><div><small>Typical price new</small><b>$${i.retail}</b></div><div><small>One session here</small><b>$${i.price}</b></div><div class="win"><small>Sessions for the price of one new</small><b>${Math.round(i.retail/i.price)}</b></div></div><p class="cap">Try it before you commit. New prices are examples for this demo.</p><div class="tags">${tagPills(i.tags)}</div>
   <form data-form="rent" data-id="${i.id}" class="stack"><fieldset class="opts"><legend>How long do you need it?</legend>
-  <label class="opt"><input type="radio" name="plan" value="${i.price}" data-verb="Request to rent" checked><span>One session<small>About 2 hours</small></span><b>$${i.price}</b></label>
-  <label class="opt"><input type="radio" name="plan" value="${i.price*2}" data-verb="Request to rent"><span>Full day<small>Pick up in the morning, return by night</small></span><b>$${i.price*2}</b></label>
+  <label class="opt"><input type="radio" name="plan" value="${Math.ceil(i.price*.6)}" data-verb="Request to rent" data-len="1 hour"><span>1 hour<small>A quick try</small></span><b>$${Math.ceil(i.price*.6)}</b></label>
+  <label class="opt"><input type="radio" name="plan" value="${i.price}" data-verb="Request to rent" data-len="one session" checked><span>One session<small>About 2 hours</small></span><b>$${i.price}</b></label>
+  <label class="opt"><input type="radio" name="plan" value="${i.price*2}" data-verb="Request to rent" data-len="a full day"><span>Full day<small>Pick up in the morning, return by night</small></span><b>$${i.price*2}</b></label>
   ${i.buy?`<label class="opt"><input type="radio" name="plan" value="${i.buy}" data-verb="Request to buy"><span>Buy it<small>Your rental fees count toward the price</small></span><b>$${i.buy}</b></label>`:''}
   </fieldset>
   <label class="fld"><span>Pickup day</span><select name="day">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select></label>
@@ -912,7 +913,7 @@ document.addEventListener('submit',e=>{
   const k=f.dataset.form,d=Object.fromEntries(new FormData(f));const box=$('.sheet-m');
   const set=h=>{box.innerHTML=`<button class="x" data-close aria-label="Close">×</button>${h}`;$('.x',box).focus()};
   if(k==='rent'){const i=INST.find(x=>x.id===f.dataset.id);const r=$('input[name=plan]:checked',f);const buy=r.dataset.verb==='Request to buy';
-    set(doneView(buy?'Purchase request sent':'Request sent',`${i.owner.split(' ')[0]} usually replies within an hour about the ${i.name}.`,['Owner accepts your request','You pay in the app after they accept','Meet nearby and pick it up on '+esc(d.day),buy?'Complete the purchase when you meet':'Return it and leave a rating']));}
+    set(doneView(buy?'Purchase request sent':'Request sent',`${i.owner.split(' ')[0]} usually replies within an hour about the ${i.name}${buy||!r.dataset.len?'':' ('+r.dataset.len+')'}.`,['Owner accepts your request','You pay in the app after they accept','Meet nearby and pick it up on '+esc(d.day),buy?'Complete the purchase when you meet':'Return it and leave a rating']));}
   if(k==='trade'){const t=TRADE.find(x=>x.id===f.dataset.id);
     set(t.kind==='free'?doneView('Item claimed',`Message ${t.owner.split(' ')[0]} to set up a pickup time.`,[],'Done')
       :t.kind==='pay'?doneView('Purchase request sent',`${t.owner.split(' ')[0]} will confirm and share pickup details.`)
