@@ -136,6 +136,21 @@ textarea{min-height:90px;resize:vertical}
 .between{justify-content:space-between}
 .price b{font-size:1.25rem;font-family:var(--serif)}
 .price span{color:var(--ink-2);font-size:.9rem;margin-left:2px}
+.revlink{background:none;border:0;padding:6px 0;font:inherit;font-weight:400;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.revlink:hover{color:var(--ink)}
+.reviews{margin-top:26px;padding-top:18px;border-top:2px solid var(--ink);border-radius:2px}
+.reviews:focus{outline:none}
+.reviews.flash{animation:rvflash 1.5s ease-out}
+@keyframes rvflash{0%,35%{background:var(--amber-bg);box-shadow:0 0 0 8px var(--amber-bg)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+.rvhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rvlist{list-style:none;margin:6px 0 0;padding:0}
+.rvlist li{padding:12px 0;border-bottom:1px solid var(--line)}
+.rvlist p{margin:4px 0 0;color:var(--ink-2)}
+.rvtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stars{color:var(--amber);letter-spacing:1px;font-size:.9rem}
+.rvdate{margin-left:auto;font-size:.82rem;color:var(--ink-2)}
+.rvfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.rvcount{font-size:.88rem;color:var(--ink-2)}
 .rating{font-size:.9rem;font-weight:600}
 .rating span{color:var(--ink-2);font-weight:400}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
@@ -750,7 +765,7 @@ let tT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('sh
 function openModal(html,label,narrow){LAST=document.activeElement;$('#modal-root').innerHTML=`<div class="scrim" data-scrim><div class="sheet-m ${narrow?'narrow':''}" role="dialog" aria-modal="true" aria-label="${esc(label||'Dialog')}"><button class="x" data-close aria-label="Close">×</button>${html}</div></div>`;document.body.classList.add('lock');$('.x',$('#modal-root')).focus()}
 function closeModal(){$('#modal-root').innerHTML='';document.body.classList.remove('lock');if(LAST&&LAST.focus)LAST.focus()}
 const doneView=(t,txt,steps=[],cta='Done')=>`<div class="done"><div class="tick">${svgI('check')}</div><h2>${t}</h2><p>${txt}</p>${steps.length?`<ol class="steps">${steps.map(s=>`<li>${s}</li>`).join('')}</ol>`:''}<button class="btn amber" data-close>${cta}</button></div>`;
-const ownerRow=(o,r,rv,checked)=>`<div class="ownerrow"><span class="ava">${o[0]}</span><div><b>${o}</b><div class="rating">★ ${r.toFixed(1)} <span>(${rv} reviews)</span></div></div>${checked?'<span class="pill amber" style="margin-left:auto">Condition checked</span>':''}</div>`;
+const ownerRow=(o,r,rv,checked,key)=>`<div class="ownerrow"><span class="ava">${o[0]}</span><div><b>${o}</b><div class="rating">★ ${r.toFixed(1)} ${key?`<button type="button" class="revlink" data-reviews="${key}" aria-label="Read all ${rv} reviews">(${rv} reviews)</button>`:`<span>(${rv} reviews)</span>`}</div></div>${checked?'<span class="pill amber" style="margin-left:auto">Condition checked</span>':''}</div>`;
 
 /* ---------- card builders ---------- */
 function cardInst(i){const [bg,ac]=TINTS[i.n%4];
@@ -835,7 +850,7 @@ function buildStatic(){
 /* ---------- detail modals ---------- */
 const DAYS=['Fri, Nov 27','Sat, Nov 28','Sun, Nov 29'];
 function openInst(id){const i=INST.find(x=>x.id===id);const [bg,ac]=TINTS[i.n%4];
-  openModal(`<div class="dgrid"><div class="dart" style="background:${bg}">${art(i.icon,ac)}</div><div class="dinfo"><h2>${i.name}</h2>${meta(i.hood,i.dist)}${ownerRow(i.owner,i.rating,i.reviews,i.checked)}<p>${i.desc}</p><ul class="specs">${i.specs.map(s=>`<li>${s}</li>`).join('')}</ul><div class="compare"><div><small>Typical price new</small><b>$${i.retail}</b></div><div><small>One session here</small><b>$${i.price}</b></div><div class="win"><small>Sessions for the price of one new</small><b>${Math.round(i.retail/i.price)}</b></div></div><p class="cap">Try it before you commit. New prices are examples for this demo.</p><div class="tags">${tagPills(i.tags)}</div>
+  openModal(`<div class="dgrid"><div class="dart" style="background:${bg}">${art(i.icon,ac)}</div><div class="dinfo"><h2>${i.name}</h2>${meta(i.hood,i.dist)}${ownerRow(i.owner,i.rating,i.reviews,i.checked,'inst:'+i.id)}<p>${i.desc}</p><ul class="specs">${i.specs.map(s=>`<li>${s}</li>`).join('')}</ul><div class="compare"><div><small>Typical price new</small><b>$${i.retail}</b></div><div><small>One session here</small><b>$${i.price}</b></div><div class="win"><small>Sessions for the price of one new</small><b>${Math.round(i.retail/i.price)}</b></div></div><p class="cap">Try it before you commit. New prices are examples for this demo.</p><div class="tags">${tagPills(i.tags)}</div>
   <form data-form="rent" data-id="${i.id}" class="stack"><fieldset class="opts"><legend>How long do you need it?</legend>
   <label class="opt"><input type="radio" name="plan" value="${i.price}" data-verb="Request to rent" checked><span>One session<small>About 2 hours</small></span><b>$${i.price}</b></label>
   <label class="opt"><input type="radio" name="plan" value="${i.price*2}" data-verb="Request to rent"><span>Full day<small>Pick up in the morning, return by night</small></span><b>$${i.price*2}</b></label>
@@ -844,6 +859,7 @@ function openInst(id){const i=INST.find(x=>x.id===id);const [bg,ac]=TINTS[i.n%4]
   <label class="fld"><span>Pickup day</span><select name="day">${DAYS.map(d=>`<option>${d}</option>`).join('')}</select></label>
   <p class="note">Exact address is shared after ${i.owner.split(' ')[0]} accepts. A refundable $20 deposit protects the owner.</p>
   <button class="btn amber wide" id="rent-btn" type="submit">Request to rent for $${i.price}</button></form></div></div>`,i.name);
+  addReviews('inst',i);
 }
 function openTrade(id){const t=TRADE.find(x=>x.id===id);const [bg,ac]=TINTS[(t.n+1)%4];
   const action=t.kind==='free'?`<button class="btn amber wide" type="submit">Claim this item</button>`
@@ -865,8 +881,9 @@ function renderBK(){const s=SPACES.find(x=>x.id===BK.id);
   const n=BK.slots.size;$('#bk-sum').textContent=n?`${n} hour${n>1?'s':''} on ${BK.day}`:'Choose at least one hour';$('#bk-tot').textContent=n?`$${n*s.price}`:'';$('#bk-btn').disabled=!n;
 }
 function openTeacher(id){const l=TEACHERS.find(x=>x.id===id);
-  openModal(`<h2 style="padding-right:44px">${l.name}, ${l.inst} teacher</h2>${meta('Local teacher',l.dist)}<div style="margin:12px 0">${ownerRow(l.name,l.rating,l.reviews,0)}</div><p>${l.bio}</p><div class="tags" style="margin:12px 0">${l.first?'<span class="pill amber">First lesson free</span>':''}${tagPills(l.tags)}</div>
+  openModal(`<h2 style="padding-right:44px">${l.name}, ${l.inst} teacher</h2>${meta('Local teacher',l.dist)}<div style="margin:12px 0">${ownerRow(l.name,l.rating,l.reviews,0,'teach:'+l.id)}</div><p>${l.bio}</p><div class="tags" style="margin:12px 0">${l.first?'<span class="pill amber">First lesson free</span>':''}${tagPills(l.tags)}</div>
   <form data-form="lesson" data-id="${l.id}" class="stack"><label class="fld"><span>Choose a time</span><select name="when"><option>Fri, Nov 27, 4:00 PM</option><option>Sat, Nov 28, 11:00 AM</option><option>Sun, Nov 29, 1:00 PM</option></select></label><label class="fld"><span>Anything we should know?</span><textarea name="msg" placeholder="Your experience, goals, or access needs"></textarea></label><button class="btn amber wide" type="submit">${l.first?'Book free first lesson':`Book a lesson for $${l.price}`}</button></form>`,l.name,true);
+  addReviews('teach',l);
 }
 function openGig(id){const g=GIGS.find(x=>x.id===id);
   openModal(`<h2 style="padding-right:44px">${g.title}</h2>${meta(g.where,g.dist)}<p style="margin:10px 0"><b>${g.when}</b>. ${g.pay}.</p><p>${g.desc}</p><div class="tags" style="margin:12px 0">${tagPills(g.tags)}</div>
@@ -912,12 +929,61 @@ document.addEventListener('submit',e=>{
   if(k==='signin'){S.user=d.email;$('#signin').outerHTML=`<button class="avatar" id="signin" aria-label="Your account">${esc(d.email[0]).toUpperCase()}</button>`;set(doneView('You are signed in','Your favorites are saved.'));}
 });
 
+
+/* ---------- reviews (fictional, generated per item) ---------- */
+const REV_NAMES=['Alex M.','Priya S.','Jordan T.','Maya R.','Chris L.','Nina P.','Sam K.','Dana W.','Eli B.','Tess H.','Omar F.','Lena G.','Marcus D.','Ivy C.','Noah J.','Rosa V.','Theo A.','June Q.','Kai N.','Bea Z.','Luis O.','Hana Y.','Cole E.','Zoe U.'];
+const REV_TXT={
+  inst:[['Owner was friendly and on time.','Exactly as described.','Great way to try before buying.','Clean and ready to play.','Pickup was quick and easy.','Sounded better than I expected.','Communication was great.','Perfect for a beginner.'],
+        ['Would rent again.','Thinking about buying it now.','The accessories saved me a trip.','Returned it with no hassle.','Fair price for a session.','Recommend to anyone starting out.','Felt good to support a neighbor.','Handy that everything was included.']],
+  teach:[['Patient and clear explanations.','Made me feel comfortable from minute one.','Great at breaking things down.','Lessons stayed relaxed and low pressure.','Showed up prepared every time.','Adjusted to my pace.','Super encouraging.','Practical tips I could use right away.'],
+        ['Already seeing progress.','Booking another lesson.','Worth every dollar.','Great for beginners.','Felt supported the whole way.','Would recommend to a friend.','Left with a clear practice plan.','Fun from start to finish.']]
+};
+function hashStr(t){let h=2166136261;for(const c of t){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rngFrom(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function buildReviews(kind,o){
+  const total=o.reviews,h=hashStr(kind+o.id),rnd=rngFrom(h);
+  const fives=Math.round(total*(o.rating-4));
+  const stars=Array.from({length:total},(_,i)=>i<fives?5:4);
+  for(let i=total-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[stars[i],stars[j]]=[stars[j],stars[i]]}
+  const [op,cl]=REV_TXT[kind],h2=(h>>>8)%8,h3=h%3;
+  return stars.map((st,i)=>{
+    const d=2+Math.round(i*(1.6+h3));
+    const when=d<14?`${d} days ago`:d<60?`${Math.round(d/7)} weeks ago`:`${Math.round(d/30)} months ago`;
+    return {name:REV_NAMES[(h+i*7)%24],stars:st,when,text:`${op[(h2+i*3)%8]} ${cl[(h%8+i*5+Math.floor(i/8))%8]}`};
+  });
+}
+const rvItem=r=>`<li><div class="rvtop"><b>${r.name}</b><span class="stars" role="img" aria-label="${r.stars} out of 5">${'★'.repeat(r.stars)}</span><span class="rvdate">${r.when}</span></div><p>${r.text}</p></li>`;
+function addReviews(kind,o){
+  const all=buildReviews(kind,o),n=Math.min(4,all.length);
+  const sec=document.createElement('section');
+  sec.className='reviews';sec.id='reviews';sec.tabIndex=-1;sec.setAttribute('aria-label','Reviews');
+  sec._all=all;sec._shown=n;
+  sec.innerHTML=`<div class="rvhead"><h3>Reviews</h3><div class="rating">★ ${o.rating.toFixed(1)} <span>· ${o.reviews} reviews</span></div></div><ul class="rvlist">${all.slice(0,n).map(rvItem).join('')}</ul><div class="rvfoot"><span class="rvcount" aria-live="polite">Showing ${n} of ${all.length}</span>${all.length>n?'<button type="button" class="btn ghost sm" data-morerev>See more reviews</button>':''}</div>`;
+  $('.sheet-m',$('#modal-root')).appendChild(sec);
+}
+function moreReviews(btn){
+  const sec=btn.closest('.reviews'),from=sec._shown,to=Math.min(from+4,sec._all.length);
+  $('.rvlist',sec).insertAdjacentHTML('beforeend',sec._all.slice(from,to).map(rvItem).join(''));
+  sec._shown=to;
+  $('.rvcount',sec).textContent=to===sec._all.length?`Showing all ${to}`:`Showing ${to} of ${sec._all.length}`;
+  if(to===sec._all.length)btn.remove();
+}
+function jumpReviews(){
+  const sec=$('#reviews',$('#modal-root'));if(!sec)return;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  sec.scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+  sec.focus({preventScroll:true});
+  sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');
+}
+
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a,[data-scrim]');if(!t)return;
   if(t.matches('[data-scrim]')&&e.target===t){closeModal();return}
   if(t.dataset.close!==undefined){closeModal();return}
   if(t.dataset.open){const [k,id]=t.dataset.open.split(':');({inst:openInst,trade:openTrade,space:openSpace,teach:openTeacher,gig:openGig})[k](id);return}
+  if(t.dataset.reviews){jumpReviews();return}
+  if(t.dataset.morerev!==undefined){moreReviews(t);return}
   if(t.dataset.save){const k=t.dataset.save;S.saved.has(k)?S.saved.delete(k):S.saved.add(k);renderAll();toast(S.saved.has(k)?'Saved to favorites':'Removed from favorites');return}
   if(t.dataset.acc){const k=t.dataset.acc;S.acc.has(k)?S.acc.delete(k):S.acc.add(k);renderAll();return}
   if(t.dataset.tile){S.type=t.dataset.tile;renderBrowse();syncCtl();location.hash='#browse';return}
